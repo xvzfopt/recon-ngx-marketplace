@@ -73,6 +73,7 @@ def build_index():
         module_data["authors"]          = module_meta.authors
         module_data["description"]      = module_meta.description
         module_data["version"]          = module_meta.version
+        module_data["is_runnable"]      = module_meta.is_runnable
         module_data["dependencies"]     = module_meta.dependencies
         module_data["files"]            = utils.find_directory_files(module_abs_path, excluded_dirs=["__pycache__"])
         module_data["required_keys"]    = module_meta.required_keys
