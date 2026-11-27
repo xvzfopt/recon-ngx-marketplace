@@ -1,6 +1,7 @@
 # =====================================================================================
 # Imports: External
 # =====================================================================================
+import os
 import json
 from urllib import parse
 from recon.sdk import utils
@@ -56,6 +57,16 @@ class Module(BaseModule):
 
         # Process Keys
         self._api_key = self.get_key("companies_house_api")
+
+    def module_welcome(self):
+        '''
+        Companies House - Module Welcome
+        '''
+        # Print Welcome Banner
+        banner_path = os.path.join(self.get_package_path(), "banner.txt")
+        if os.path.isfile(banner_path):
+            with open(banner_path, "r") as banner_file:
+                self.write(banner_file.read())
 
     def module_run(self, companies):
         '''
