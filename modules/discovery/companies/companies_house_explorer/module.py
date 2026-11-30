@@ -16,6 +16,11 @@ from requests.exceptions import RequestException
 from requests.exceptions import JSONDecodeError
 
 # =====================================================================================
+# Imports: Module Package
+# =====================================================================================
+from .uk_sic_2007 import UK_SIC_2007
+
+# =====================================================================================
 # Module Class: Companies House Explorer
 # =====================================================================================
 class Module(BaseModule):
@@ -50,10 +55,17 @@ class Module(BaseModule):
         self._headers = None
 
         # Test Result Files - Used for test cases purposes only
-        self._test_results_file_companies       = None
-        self._test_results_file_officers        = None
-        self._test_results_file_office_address  = None
-        self._test_results_file_filing_history  = None
+        self._test_results_officers_search      = None
+        self._test_results_officer_appointments = None
+
+        self._test_results_company_search       = None
+        self._test_results_company_profile      = None
+        self._test_results_address_lookup       = None
+        self._test_results_company_officers     = None
+        self._test_results_company_docs_listing = None
+        self._test_filing_item                  = None
+        self._test_file_metadata                = None
+        self._test_file_download_path           = None
 
         return super().preflight()
 
@@ -81,7 +93,7 @@ class Module(BaseModule):
     # =====================================================================================
     # Commands: officer
     # =====================================================================================
-    def do_officer(self, params):
+    def do_officer(self, params, skip_prep=False):
         '''Executes officer commands'''
 
         # Check subcommand specified
@@ -92,14 +104,15 @@ class Module(BaseModule):
         # Process subcommands
         command, params = self._parse_command(params)
         if command in self._get_subcommands('officer'):
-            return getattr(self, '_do_officer_' + command)(params)
+            return getattr(self, '_do_officer_' + command)(params, skip_prep)
         self.help_officer()
 
-    def _do_officer_search(self, params):
+    def _do_officer_search(self, params, skip_prep=False):
         '''Performs an officer search and prints the results'''
         # Prep module
-        self.preflight()
-        self.module_pre()
+        if not skip_prep:
+            self.preflight()
+            self.module_pre()
 
         # Check params
         if not params:
@@ -171,7 +184,12 @@ class Module(BaseModule):
 
                 # Fetch Appointments data
                 url = f"{self.URL_API}{appointments_ep}"
-                appointments_data = self._api_request("GET", url)
+                if self._test_results_officer_appointments:
+                    self.debug("Loading officer appointments data from file")
+                    with open(self._test_results_officer_appointments, "r") as results_file:
+                        appointments_data = json.load(results_file)
+                else:
+                    appointments_data = self._api_request("GET", url)
 
                 # Iterate Appointments
                 for appointment in appointments_data["items"]:
@@ -200,7 +218,7 @@ class Module(BaseModule):
     # =====================================================================================
     # Commands: company
     # =====================================================================================
-    def do_company(self, params):
+    def do_company(self, params, skip_prep=False):
         '''Executes company commands'''
 
         # Check subcommand specified
@@ -211,14 +229,15 @@ class Module(BaseModule):
         # Process subcommands
         command, params = self._parse_command(params)
         if command in self._get_subcommands('company'):
-            return getattr(self, '_do_company_' + command.replace("-", "__"))(params)
+            return getattr(self, '_do_company_' + command.replace("-", "__"))(params, skip_prep)
         self.help_company()
 
-    def _do_company_find__number(self, params):
+    def _do_company_find__number(self, params, skip_prep=False):
         '''Finds a company's registered number'''
         # Prep module
-        self.preflight()
-        self.module_pre()
+        if not skip_prep:
+            self.preflight()
+            self.module_pre()
 
         # =====================================================================================
         # Process Arguments
@@ -251,11 +270,12 @@ class Module(BaseModule):
             self.write(result["company_number"], 2)
         self.empty_line()
 
-    def _do_company_find__address(self, params):
+    def _do_company_find__address(self, params, skip_prep=False):
         '''Finds a company's registered address'''
         # Prep module
-        self.preflight()
-        self.module_pre()
+        if not skip_prep:
+            self.preflight()
+            self.module_pre()
 
         # =====================================================================================
         # Process Arguments
@@ -296,12 +316,138 @@ class Module(BaseModule):
                 self.write(f"{field.replace('_', ' ').capitalize()}: {value}", 2)
             self.empty_line()
 
-    def _do_company_list__officers(self, params):
-        '''Lists a company's officers'''
-
+    def _do_company_get__profile(self, params, skip_prep=False):
+        '''Gets a company's full profile'''
         # Prep module
-        self.preflight()
-        self.module_pre()
+        if not skip_prep:
+            self.preflight()
+            self.module_pre()
+
+        # =====================================================================================
+        # Process Arguments
+        # =====================================================================================
+        # Check params
+        if not params:
+            self._help_company_get_profile()
+            return
+
+        try:
+            args = self._parser_company_get_profile.parse_args(shlex.split(params))
+            if not args:
+                return  # -h/--help
+        except argparse.ArgumentError as e:
+            self.error(str(e))
+            self.error("See 'company get-profile -h' for help'")
+            return
+
+        # =====================================================================================
+        # Execute Search
+        # =====================================================================================
+        profile = self._get_company_profile(args.company_number)
+        if not profile:
+            self.error("No match for specified company number")
+            return
+
+        # =====================================================================================
+        # Process Results - Raw
+        # =====================================================================================
+        # Print Raw Results
+        if args.raw:
+            self.json_print(profile)
+            return
+
+        # =====================================================================================
+        # Process Results - Formatted
+        # =====================================================================================
+        # Process company status
+        company_status = profile.get("company_status", "unknown")
+        is_active = True if company_status == "active" else False
+        status_indicator = self._build_status_indicator(is_active)
+
+        # General Info
+        self.heading(f"{status_indicator} {profile['company_name']}")
+        self.write(f"Company Number: {profile['company_number']}", 1)
+        self.write(f"Company Type: {profile['type']}", 1)
+        self.write(f"Date of Creation: {profile['date_of_creation']}", 1)
+        if "date_of_cessation" in profile:
+            self.write(f"Date of Cessation: {profile['date_of_cessation']}", 1)
+        self.write(f"Can File: {profile['can_file']}", 1)
+        if "has_been_liquidated" in profile:
+            self.write(f"Has Been Liquidated: {profile['has_been_liquidated']}", 1)
+        if "has_insolvency_history" in profile:
+            self.write(f"Has Insolvency History: {profile['has_insolvency_history']}", 1)
+        if "jurisdiction" in profile:
+            self.write(f"Jurisdiction: {profile['jurisdiction']}", 1)
+
+        # Business Activities
+        if "sic_codes" in profile:
+            self.heading(f"BUSINESS ACTIVITIES", 2)
+            for sic_code in profile["sic_codes"]:
+                self.write(f"* {UK_SIC_2007.get(sic_code, 'Unknown activity')}", 3)
+
+        # Address
+        if "registered_office_address" in profile:
+            self.heading("ADDRESS", 2)
+            address = profile["registered_office_address"]
+
+            for field, value in address.items():
+                field = field.replace('_', ' ').capitalize()
+                self.write(f"{field}: {value}", 3)
+
+        # Previous Names
+        if "previous_company_names" in profile:
+            self.heading("PREVIOUS NAMES", 2)
+            prev_name_entries = profile["previous_company_names"]
+
+            for prev_name_entry in prev_name_entries:
+                self.write(f" * {prev_name_entry['name']}", 3)
+
+        # Accounts
+        if "accounts" in profile:
+            # Last Accounts
+            if "last_accounts" in profile["accounts"]:
+                self.heading("LAST ACCOUNTS", 2)
+                last_accounts = profile["accounts"]["last_accounts"]
+
+                for field, value in last_accounts.items():
+                    field = field.replace('_', ' ').capitalize()
+                    self.write(f"{field}: {value}", 3)
+
+            # Next Accounts
+            if "next_accounts" in profile["accounts"]:
+                self.heading("NEXT ACCOUNTS", 2)
+                next_accounts = profile["accounts"]["next_accounts"]
+
+                for field, value in next_accounts.items():
+                    field = field.replace('_', ' ').capitalize()
+                    self.write(f"{field}: {value}", 3)
+
+        # Annual Return
+        if "annual_return" in profile:
+            self.heading("ANNUAL RETURN", 2)
+            annual_return = profile["annual_return"]
+
+            for field, value in annual_return.items():
+                field = field.replace('_', ' ').capitalize()
+                self.write(f"{field}: {value}", 3)
+
+        # Confirmation Statement
+        if "confirmation_statement" in profile:
+            self.heading("CONFIRMATION STATEMENT", 2)
+            cs = profile["confirmation_statement"]
+
+            for field, value in cs.items():
+                field = field.replace('_', ' ').capitalize()
+                self.write(f"{field}: {value}", 3)
+
+        self.empty_line()
+
+    def _do_company_list__officers(self, params, skip_prep=False):
+        '''Lists a company's officers'''
+        # Prep module
+        if not skip_prep:
+            self.preflight()
+            self.module_pre()
 
         # =====================================================================================
         # Process Arguments
@@ -376,12 +522,12 @@ class Module(BaseModule):
         self.empty_line()
         self.output("Total results: %s" % len(officers))
 
-    def _do_company_list__documents(self, params):
+    def _do_company_list__documents(self, params, skip_prep=False):
         '''Lists a company's documents'''
-
         # Prep module
-        self.preflight()
-        self.module_pre()
+        if not skip_prep:
+            self.preflight()
+            self.module_pre()
 
         # =====================================================================================
         # Process Arguments
@@ -426,12 +572,12 @@ class Module(BaseModule):
         self.empty_line()
         self.output("Total Available Documents: %s" % results["total_count"])
 
-    def _do_company_get__document(self, params):
+    def _do_company_get__document(self, params, skip_prep=False):
         '''Downloads a company document. Requires a valid company number and the document's Transaction ID'''
-
         # Prep module
-        self.preflight()
-        self.module_pre()
+        if not skip_prep:
+            self.preflight()
+            self.module_pre()
 
         # =====================================================================================
         # Process Arguments
@@ -494,11 +640,12 @@ class Module(BaseModule):
         self.write("Path: " + file_path, 2)
         self.empty_line()
 
-    def _do_company_search(self, params):
+    def _do_company_search(self, params, skip_prep=False):
         '''Performs a company search and prints the results'''
         # Prep module
-        self.preflight()
-        self.module_pre()
+        if not skip_prep:
+            self.preflight()
+            self.module_pre()
 
         # Check params
         if not params:
@@ -604,6 +751,11 @@ class Module(BaseModule):
         self.empty_line()
         self.write(self._parser_company_get_document.format_usage())
 
+    def _help_company_get_profile(self):
+        self.write(getattr(self, '_do_company_get__profile').__doc__)
+        self.empty_line()
+        self.write(self._parser_company_get_profile.format_usage())
+
     def help_officer(self):
         self.write(getattr(self, 'do_officer').__doc__)
         self.write(f"{os.linesep}Usage: officer <{'|'.join(self._get_subcommands('officer'))}> [...]{os.linesep}")
@@ -687,26 +839,12 @@ class Module(BaseModule):
         # =====================================================================================
         # Send Request
         # =====================================================================================
-        if self._test_results_file_companies:
-            with open(self._test_results_file_companies, "r") as results_file:
+        if self._test_results_company_search:
+            self.debug("Loading companies search results from file")
+            with open(self._test_results_company_search, "r") as results_file:
                 results = json.load(results_file)
         else:
-            try:
-                response = self.request("GET", url, headers=self._get_headers())
-
-                # Check Response
-                if response.status_code == 401:
-                    raise ModuleValidationException("Invalid authentication key. Please check key and try again")
-                elif response.status_code != 200:
-                    raise ModuleRuntimeException("Unexpected response from API: %s" % response.status_code)
-
-                # Parse results
-                results = json.loads(response.text)
-            except JSONDecodeError as ex:
-                self.debug("Bad API response: %s" % response.text)
-                raise ModuleValidationException("Unexpected response from Companies House API. Please check debug output")
-            except RequestException as ex:
-                raise ModuleRuntimeException("Unable to reach Companies House API: %s" % ex)
+            results = self._api_request("GET", url)
 
         # =====================================================================================
         # Process Results
@@ -744,26 +882,12 @@ class Module(BaseModule):
         # =====================================================================================
         # Send Request
         # =====================================================================================
-        if self._test_results_file_officers:
-            with open(self._test_results_file_officers, "r") as results_file:
+        if self._test_results_officers_search:
+            self.debug("Loading officer search results from file")
+            with open(self._test_results_officers_search, "r") as results_file:
                 results = json.load(results_file)
         else:
-            try:
-                response = self.request("GET", url, headers=self._get_headers())
-
-                # Check Response
-                if response.status_code == 401:
-                    raise ModuleValidationException("Invalid authentication key. Please check key and try again")
-                elif response.status_code != 200:
-                    raise ModuleRuntimeException("Unexpected response from API: %s" % response.status_code)
-
-                # Parse results
-                results = json.loads(response.text)
-            except JSONDecodeError as ex:
-                self.debug("Bad API response: %s" % response.text)
-                raise ModuleValidationException("Unexpected response from Companies House API. Please check debug output")
-            except RequestException as ex:
-                raise ModuleRuntimeException("Unable to reach Companies House API: %s" % ex)
+            results = self._api_request("GET", url)
 
         # =====================================================================================
         # Process Results
@@ -776,6 +900,31 @@ class Module(BaseModule):
             officers.append(item)
 
         return officers
+
+    def _get_company_profile(self, company_number):
+        '''
+        Gets a company's full profile
+
+        :param company_number: The company number
+        :type company_number: str
+        :returns: The company's full profile data
+        :rtype: dict
+        '''
+
+        # Build URL
+        url = f"{self.URL_API}{self.EP_COMPANY}/{company_number}"
+
+        # =====================================================================================
+        # Send Request
+        # =====================================================================================
+        if self._test_results_company_profile:
+            self.debug("Loading company profile data from file")
+            with open(self._test_results_company_profile, "r") as results_file:
+                profile = json.load(results_file)
+        else:
+            profile = self._api_request("GET", url)
+
+        return profile
 
     def _get_company_address(self, company_number):
         '''
@@ -793,28 +942,12 @@ class Module(BaseModule):
         # =====================================================================================
         # Send Request
         # =====================================================================================
-        if self._test_results_file_office_address:
-            with open(self._test_results_file_office_address, "r") as results_file:
+        if self._test_results_address_lookup:
+            self.debug("Loading company address results from file")
+            with open(self._test_results_address_lookup, "r") as results_file:
                 results = json.load(results_file)
         else:
-            try:
-                response = self.request("GET", url, headers=self._get_headers())
-
-                # Check Response
-                if response.status_code == 401:
-                    raise ModuleValidationException("Invalid authentication key. Please check key and try again")
-                elif response.status_code == 404:
-                    return None
-                elif response.status_code != 200:
-                    raise ModuleRuntimeException("Unexpected response from API: %s" % response.status_code)
-
-                # Parse response
-                results = response.json()
-            except JSONDecodeError as ex:
-                self.debug("Bad API response: %s" % response.text)
-                raise ModuleValidationException("Unexpected response from Companies House API. Please check debug output")
-            except RequestException as ex:
-                raise ModuleRuntimeException("Unable to reach Companies House API: %s" % ex)
+            results = self._api_request("GET", url)
 
         return results
 
@@ -836,28 +969,12 @@ class Module(BaseModule):
         # =====================================================================================
         # Send Request
         # =====================================================================================
-        if self._test_results_file_filing_history:
-            with open(self._test_results_file_filing_history, "r") as results_file:
+        if self._test_results_company_docs_listing:
+            self.debug("Loading company docs results from file")
+            with open(self._test_results_company_docs_listing, "r") as results_file:
                 results = json.load(results_file)
         else:
-            try:
-                response = self.request("GET", url, headers=self._get_headers())
-
-                # Check Response
-                if response.status_code == 401:
-                    raise ModuleValidationException("Invalid authentication key. Please check key and try again")
-                elif response.status_code == 404:
-                    return None
-                elif response.status_code != 200:
-                    raise ModuleRuntimeException("Unexpected response from API: %s" % response.status_code)
-
-                # Parse response
-                results = response.json()
-            except JSONDecodeError as ex:
-                self.debug("Bad API response: %s" % response.text)
-                raise ModuleValidationException("Unexpected response from Companies House API. Please check debug output")
-            except RequestException as ex:
-                raise ModuleRuntimeException("Unable to reach Companies House API: %s" % ex)
+            results = self._api_request("GET", url)
 
         return results
 
@@ -875,7 +992,14 @@ class Module(BaseModule):
         url = f"{self.URL_API}{self.EP_COMPANY}/{company_number}/officers?items_per_page={result_limit}"
 
         # Fetch and Process Officers
-        results = self._api_request("GET", url)
+        if self._test_results_company_officers:
+            self.debug("Loading company officers results from file")
+            with open(self._test_results_company_officers, "r") as results_file:
+                results = json.load(results_file)
+        else:
+            results = self._api_request("GET", url)
+
+        # Process Items
         for item in results["items"]:
             officers.append(item)
 
@@ -893,7 +1017,13 @@ class Module(BaseModule):
         :rtype: bytes
         '''
         self.debug("Fetching company document: %s" % url)
-        content = self._download_request(url)
+
+        if self._test_file_download_path:
+            self.debug("Loading downloaded file from test path")
+            with open(self._test_file_download_path, "rb") as download_file:
+                content = download_file.read()
+        else:
+            content = self._download_request(url)
         return content
 
     def _fetch_document_metadata(self, url):
@@ -906,7 +1036,13 @@ class Module(BaseModule):
         :rtype: dict
         '''
         self.debug("Fetching document metadata: %s" % url)
-        metadata = self._api_request("GET", url)
+
+        if self._test_file_metadata:
+            self.debug("Loading document metadata from file")
+            with open(self._test_file_metadata, "r") as metadata_file:
+                metadata = json.loads(metadata_file.read())
+        else:
+            metadata = self._api_request("GET", url)
         return metadata
 
     def _fetch_officer_appointment(self, officer_id):
@@ -936,8 +1072,14 @@ class Module(BaseModule):
         '''
         self.debug("Getting Filing Item Data: %s --> %s" % (company_number, tid))
 
-        url = f"{self.URL_API}{self.EP_COMPANY}/{company_number}{self.EP_FILING_HISTORY}/{tid}"
-        item = self._api_request("GET", url)
+        if self._test_filing_item:
+            with open(self._test_filing_item, "r") as filing_item_file:
+                self.debug("Loading filing item from file")
+                item = json.loads(filing_item_file.read())
+        else:
+            url = f"{self.URL_API}{self.EP_COMPANY}/{company_number}{self.EP_FILING_HISTORY}/{tid}"
+            item = self._api_request("GET", url)
+
         return item
 
     def _set_up_parsers(self):
@@ -1036,6 +1178,17 @@ class Module(BaseModule):
         self._parser_company_get_document.add_argument(
             "--dest", default=self.get_workspace().get_downloads_path(),
             help="download folder override. Defaults to workspace downloads folder"
+        )
+
+        # =====================================================================================
+        # Parser: company get-profile
+        # =====================================================================================
+        self._parser_company_get_profile = CLIParser("company get-profile")
+        self._parser_company_get_profile.add_argument(
+            "company_number", help="company number"
+        )
+        self._parser_company_get_profile.add_argument(
+            "--raw", action="store_true", help="prints the API results instead of a formatted output"
         )
 
         # =====================================================================================

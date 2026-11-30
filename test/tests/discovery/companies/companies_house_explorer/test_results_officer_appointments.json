@@ -1,0 +1,43 @@
+{
+  "active_count": 1,
+  "etag": "21ded7c76726260dd523b9e90696f939ca7cbc28",
+  "inactive_count": 0,
+  "is_corporate_officer": false,
+  "items": [
+    {
+      "address": {
+        "address_line_1": "Tesco House, Shire Park",
+        "address_line_2": "Kestrel Way",
+        "country": "United Kingdom",
+        "locality": "Welwyn Garden City",
+        "postal_code": "AL7 1GA"
+      },
+      "appointed_on": "2025-04-14",
+      "appointed_to": {
+        "company_name": "TESCO STORES LIMITED",
+        "company_number": "00519500",
+        "company_status": "active"
+      },
+      "name": "Christopher Jon TAYLOR",
+      "is_pre_1992_appointment": false,
+      "links": {
+        "company": "/company/00519500"
+      },
+      "name_elements": {
+        "forename": "Christopher",
+        "other_forenames": "Jon",
+        "surname": "TAYLOR"
+      },
+      "officer_role": "secretary"
+    }
+  ],
+  "items_per_page": 35,
+  "kind": "personal-appointment",
+  "links": {
+    "self": "/officers/Q6UfI1TgaU9DwjPnctpZP0PmzEo/appointments"
+  },
+  "name": "Christopher Jon TAYLOR",
+  "resigned_count": 0,
+  "start_index": 0,
+  "total_results": 1
+}
