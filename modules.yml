@@ -1,5 +1,23 @@
 - authors:
   - xvzf_opt (@xvzf_opt)
+  dependencies:
+  - ''
+  description: Explores the Companies House API and database
+  files:
+  - uk_sic_2007.py
+  - __init__.py
+  - banner.txt
+  - meta.py
+  - module.py
+  is_runnable: false
+  last_updated: '2026-11-30'
+  name: Companies House Explorer
+  path: discovery/companies/companies_house_explorer
+  required_keys:
+  - companies_house_api
+  version: 1.0.0
+- authors:
+  - xvzf_opt (@xvzf_opt)
   - thrapt (thrapt@gmail.com)
   dependencies: []
   description: Uses the DNS cache snooping technique to check for visited domains
@@ -8,7 +26,8 @@
   - module.py
   - meta.py
   - data/av_domains.lst
-  last_updated: '2026-08-21'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: DNS Cache Snooper
   path: discovery/info_disclosure/cache_snoop
   required_keys: []
@@ -25,7 +44,8 @@
   - module.py
   - meta.py
   - data/interesting_files_verify.csv
-  last_updated: '2026-08-21'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: Interesting Files Finder
   path: discovery/info_disclosure/interesting_files
   required_keys: []
@@ -40,12 +60,14 @@
   - __init__.py
   - meta.py
   - module.py
-  last_updated: '2026-10-16'
+  - banner.txt
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: Companies House - Contact Discovery
   path: recon/companies-contacts/companies_house_contact_discovery
   required_keys:
   - companies_house_api
-  version: 1.0.0
+  version: 1.1.0
 - authors:
   - xvzf_opt (@xvzf_opt)
   - Jonathan M. Wilbur <jonathan@wilbur.space>
@@ -56,7 +78,8 @@
   - __init__.py
   - meta.py
   - module.py
-  last_updated: '2026-08-28'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: IANA Private Enterprise Number Contact Extractor
   path: recon/companies-contacts/pen_contacts
   required_keys: []
@@ -71,7 +94,8 @@
   - __init__.py
   - meta.py
   - module.py
-  last_updated: '2026-08-31'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: IANA Private Enterprise Number Domain Names Extractor
   path: recon/companies-domains/pen_domains
   required_keys: []
@@ -85,7 +109,8 @@
   - __init__.py
   - meta.py
   - module.py
-  last_updated: '2026-09-03'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: ViewDNS Domains Finder
   path: recon/companies-domains/viewdns_domains_finder
   required_keys:
@@ -99,7 +124,8 @@
   - __init__.py
   - meta.py
   - module.py
-  last_updated: '2026-09-04'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: Whoxy Domain Discovery
   path: recon/companies-domains/whoxy_domain_discovery
   required_keys:
@@ -115,7 +141,8 @@
   - __init__.py
   - meta.py
   - module.py
-  last_updated: '2026-09-25'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: GitHub Company Miner
   path: recon/companies-multi/github_company_miner
   required_keys:
@@ -135,7 +162,8 @@
   - meta.py
   - mock_results.py
   - module.py
-  last_updated: '2026-08-28'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: SerpApi LinkedIn Harvester
   path: recon/companies-multi/serpapi_linkedin_harvester
   required_keys:
@@ -153,7 +181,8 @@
   - __init__.py
   - meta.py
   - module.py
-  last_updated: '2026-08-28'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: Shodan Organisation Enumerator
   path: recon/companies-multi/shodan_org
   required_keys:
@@ -166,15 +195,17 @@
   description: Finds companies associated with a contact in the Companies House Register.
     Updates the 'companies' table with the result
   files:
-  - meta.py
   - __init__.py
+  - meta.py
   - module.py
-  last_updated: '2026-10-16'
+  - banner.txt
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: Companies House - Company Discovery
   path: recon/contacts-companies/companies_house_company_discovery
   required_keys:
   - companies_house_api
-  version: 1.0.0
+  version: 1.1.0
 - authors:
   - xvzf_opt (@xvzf_opt)
   dependencies: []
@@ -184,7 +215,8 @@
   - __init__.py
   - meta.py
   - module.py
-  last_updated: '2026-09-04'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: Whoxy Whois Intel
   path: recon/domains-companies/whoxy_whois_intel
   required_keys:
@@ -202,7 +234,8 @@
   - __init__.py
   - meta.py
   - module.py
-  last_updated: '2026-08-28'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: Shodan Hostname Enumerator
   path: recon/domains-hosts/shodan_hostname
   required_keys:
@@ -221,7 +254,8 @@
   - __init__.py
   - meta.py
   - module.py
-  last_updated: '2026-08-28'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: Shodan IP Enumerator
   path: recon/hosts-ports/shodan_ip
   required_keys:
@@ -238,7 +272,8 @@
   - __init__.py
   - module.py
   - meta.py
-  last_updated: '2026-08-21'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: Shodan Geolocation Search
   path: recon/locations-pushpins/shodan_geo
   required_keys:
@@ -257,7 +292,8 @@
   - __init__.py
   - meta.py
   - module.py
-  last_updated: '2026-08-28'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: Shodan Network Enumerator
   path: recon/netblocks-hosts/shodan_net
   required_keys:
@@ -273,7 +309,8 @@
   - __init__.py
   - meta.py
   - module.py
-  last_updated: '2026-08-28'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: Certificate Email Extractor
   path: recon/ports-contacts/cert_emails_extractor
   required_keys: []
@@ -288,7 +325,8 @@
   - __init__.py
   - meta.py
   - module.py
-  last_updated: '2026-08-28'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: Certificate Domains Extractor
   path: recon/ports-domains/cert_domains_extractor
   required_keys: []
@@ -303,7 +341,8 @@
   - __init__.py
   - meta.py
   - module.py
-  last_updated: '2026-09-25'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: GitHub User Miner
   path: recon/profiles-contacts/github_user_miner
   required_keys:
@@ -318,7 +357,8 @@
   - __init__.py
   - meta.py
   - module.py
-  last_updated: '2026-10-07'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: GitHub Repo Discovery
   path: recon/profiles-repositories/github_repo_discovery
   required_keys:
@@ -334,7 +374,8 @@
   - __init__.py
   - meta.py
   - module.py
-  last_updated: '2026-10-08'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: GitHub Commit Snooper
   path: recon/repositories-multi/github_commit_snooper
   required_keys:
@@ -353,7 +394,8 @@
   - meta.py
   - module.py
   - data/github_dorks.txt
-  last_updated: '2026-10-14'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: GitHub Dorks Analyzer
   path: recon/repositories-vulnerabilities/github_dorks_analyzer
   required_keys:
@@ -370,7 +412,8 @@
   - meta.py
   - module.py
   - data/gist_keywords.txt
-  last_updated: '2026-10-13'
+  is_runnable: true
+  last_updated: '2026-11-30'
   name: GitHub Gist Vulnerability Searcher
   path: recon/repositories-vulnerabilities/github_gist_vulnerability_searcher
   required_keys:
