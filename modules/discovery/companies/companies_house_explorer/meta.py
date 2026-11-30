@@ -17,5 +17,5 @@ meta = ModuleMetadata(
     description="Explores the Companies House API and database",
     is_runnable=False,
     required_keys=["companies_house_api"],
-    dependencies=[""]
+    dependencies=[]
 )
