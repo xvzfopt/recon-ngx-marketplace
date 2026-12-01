@@ -497,9 +497,10 @@ class Module(BaseModule):
             self.heading(f"{status_indicator} {officer['officer_role'].capitalize()} - {officer['name']}")
             self.write(f"ID: {officer['person_number']}", 2)
             self.write(f"Status: {'Active' if is_active else 'Resigned'}", 2)
-            self.write(f"Appointed On: {officer['appointed_on']}", 2)
 
             # Print conditional fields
+            if "appointed_on" in officer:
+                self.write(f"Appointed On: {officer['appointed_on']}", 2)
             if not is_active:
                 self.write(f"Resigned On: {officer['resigned_on']}", 2)
             if "nationality" in officer:
