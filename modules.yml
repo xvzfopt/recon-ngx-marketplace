@@ -6,8 +6,8 @@
   - __init__.py
   - banner.txt
   - uk_sic_2007.py
-  - meta.py
   - module.py
+  - meta.py
   is_runnable: false
   last_updated: '2026-12-01'
   name: Companies House Explorer
@@ -51,22 +51,21 @@
   version: 3.0.2
 - authors:
   - xvzf_opt (@xvzf_opt)
-  dependencies:
-  - ''
+  dependencies: []
   description: Finds officers listed for a company in the Companies House Register.
     Updates the 'contacts' table with the result
   files:
   - __init__.py
   - banner.txt
-  - meta.py
   - module.py
+  - meta.py
   is_runnable: true
-  last_updated: '2026-11-30'
+  last_updated: '2026-12-01'
   name: Companies House - Contact Discovery
   path: recon/companies-contacts/companies_house_contact_discovery
   required_keys:
   - companies_house_api
-  version: 1.1.0
+  version: 1.1.1
 - authors:
   - xvzf_opt (@xvzf_opt)
   - Jonathan M. Wilbur <jonathan@wilbur.space>
@@ -189,22 +188,21 @@
   version: 2.1.0
 - authors:
   - xvzf_opt (@xvzf_opt)
-  dependencies:
-  - ''
+  dependencies: []
   description: Finds companies associated with a contact in the Companies House Register.
     Updates the 'companies' table with the result
   files:
   - __init__.py
   - banner.txt
-  - meta.py
   - module.py
+  - meta.py
   is_runnable: true
-  last_updated: '2026-11-30'
+  last_updated: '2026-12-01'
   name: Companies House - Company Discovery
   path: recon/contacts-companies/companies_house_company_discovery
   required_keys:
   - companies_house_api
-  version: 1.1.0
+  version: 1.1.1
 - authors:
   - xvzf_opt (@xvzf_opt)
   dependencies: []
