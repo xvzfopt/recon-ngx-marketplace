@@ -5,16 +5,16 @@
   files:
   - __init__.py
   - banner.txt
+  - uk_sic_2007.py
   - meta.py
   - module.py
-  - uk_sic_2007.py
   is_runnable: false
-  last_updated: '2026-11-30'
+  last_updated: '2026-12-01'
   name: Companies House Explorer
   path: discovery/companies/companies_house_explorer
   required_keys:
   - companies_house_api
-  version: 1.0.0
+  version: 1.0.1
 - authors:
   - xvzf_opt (@xvzf_opt)
   - thrapt (thrapt@gmail.com)

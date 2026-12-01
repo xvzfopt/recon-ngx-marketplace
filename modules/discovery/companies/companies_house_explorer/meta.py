@@ -13,7 +13,7 @@ meta = ModuleMetadata(
     authors=[
         'xvzf_opt (@xvzf_opt)',
     ],
-    version="1.0.0",
+    version="1.0.1",
     description="Explores the Companies House API and database",
     is_runnable=False,
     required_keys=["companies_house_api"],
