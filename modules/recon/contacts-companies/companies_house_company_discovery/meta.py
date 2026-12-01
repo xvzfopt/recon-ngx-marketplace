@@ -13,7 +13,7 @@ meta = ModuleMetadata(
     authors=[
         'xvzf_opt (@xvzf_opt)',
     ],
-    version="1.1.0",
+    version="1.1.1",
     description="Finds companies associated with a contact in the Companies House Register. Updates the 'companies'"
                 " table with the result",
     required_keys=["companies_house_api"],
@@ -37,6 +37,6 @@ meta = ModuleMetadata(
             validators=[validators.IntegerValidator()]
         )
     ],
-    dependencies=[""]
+    dependencies=[]
 )
 
